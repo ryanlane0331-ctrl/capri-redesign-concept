@@ -105,24 +105,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  const cart = new Map();
   let activeCat = "pizzas";
   const drawer = document.getElementById("orderDrawer");
   const overlay = document.getElementById("orderOverlay");
   const catsEl = document.getElementById("orderCats");
   const itemsEl = document.getElementById("orderItems");
-  const cartEl = document.getElementById("orderCart");
-  const subtotalEl = document.getElementById("orderSubtotal");
   const modeNote = document.getElementById("orderModeNote");
 
   function money(n) { return "$" + n.toFixed(2); }
-  function findItem(id) {
-    for (const cat of Object.values(catalog)) {
-      const hit = cat.items.find((item) => item.id === id);
-      if (hit) return hit;
-    }
-    return null;
-  }
 
   function renderCats() {
     catsEl.innerHTML = "";
@@ -136,80 +126,28 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Quick-order menu: there is no local cart. Every item links straight to
+  // Capri's live Toast ordering page so guests only add items once, on Toast.
   function renderItems() {
     itemsEl.innerHTML = "";
+    itemsEl.classList.toggle("order-items--family", activeCat === "family");
     catalog[activeCat].items.forEach((item) => {
-      const row = document.createElement("div");
+      const row = document.createElement("a");
       row.className = "order-item";
-      row.innerHTML = "<div><h3></h3><p></p><div class='order-item__price'></div></div>";
+      row.href = ORDER_URL;
+      row.setAttribute("aria-label", "Order " + item.name + " on Toast");
+      row.innerHTML = "<div><h3></h3><p></p><div class='order-item__price'></div></div><span class='order-item__go'>Order on Toast &rarr;</span>";
       row.querySelector("h3").textContent = item.name;
       row.querySelector("p").textContent = item.note;
       row.querySelector(".order-item__price").textContent = money(item.price);
-      const add = document.createElement("button");
-      add.type = "button";
-      add.textContent = "Add";
-      add.addEventListener("click", () => addItem(item.id));
-      row.appendChild(add);
       itemsEl.appendChild(row);
     });
-  }
-
-  function renderCart() {
-    cartEl.innerHTML = "";
-    let subtotal = 0;
-    if (cart.size === 0) {
-      const empty = document.createElement("p");
-      empty.className = "cart-empty";
-      empty.textContent = "Your order is empty. Add a pizza, pasta, or family meal.";
-      cartEl.appendChild(empty);
-    }
-    cart.forEach((qty, id) => {
-      const item = findItem(id);
-      if (!item) return;
-      subtotal += item.price * qty;
-      const line = document.createElement("div");
-      line.className = "cart-line";
-      const name = document.createElement("span");
-      name.textContent = item.name;
-      const qtyBox = document.createElement("span");
-      qtyBox.className = "qty";
-      const minus = document.createElement("button");
-      minus.type = "button";
-      minus.textContent = "-";
-      minus.setAttribute("aria-label", "Remove one " + item.name);
-      minus.addEventListener("click", () => changeQty(id, -1));
-      const count = document.createElement("span");
-      count.textContent = String(qty);
-      const plus = document.createElement("button");
-      plus.type = "button";
-      plus.textContent = "+";
-      plus.setAttribute("aria-label", "Add one " + item.name);
-      plus.addEventListener("click", () => changeQty(id, 1));
-      qtyBox.append(minus, count, plus);
-      const price = document.createElement("strong");
-      price.textContent = money(item.price * qty);
-      line.append(name, qtyBox, price);
-      cartEl.appendChild(line);
-    });
-    subtotalEl.textContent = money(subtotal);
-  }
-
-  function addItem(id) {
-    cart.set(id, (cart.get(id) || 0) + 1);
-    renderCart();
-  }
-  function changeQty(id, delta) {
-    const next = (cart.get(id) || 0) + delta;
-    if (next <= 0) cart.delete(id);
-    else cart.set(id, next);
-    renderCart();
   }
 
   function openOrder(cat) {
     if (cat && catalog[cat]) activeCat = cat;
     renderCats();
     renderItems();
-    renderCart();
     drawer.hidden = false;
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
@@ -233,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".order-mode__btn").forEach((b) => b.classList.toggle("is-active", b === btn));
       modeNote.textContent = btn.dataset.mode === "dinein"
-        ? "Dine-in is at 6480 East Riverside Boulevard. For a table or a larger party, call (815) 965-6341. Online checkout on Toast is for pickup."
+        ? "Dine-in is at 6480 East Riverside Boulevard. For a table or a larger party, call (815) 965-6341. Online ordering on Toast is for pickup."
         : "Pickup from 6480 East Riverside Boulevard, Loves Park. Toast usually quotes about 30 to 35 minutes.";
     });
   });
@@ -241,25 +179,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".menu-card, .menu-feature-banner").forEach((card) => {
     const title = card.querySelector("h3");
     if (!title) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "menu-add";
-    btn.textContent = "Add to Order";
-    btn.addEventListener("click", () => {
-      const name = title.textContent.toLowerCase();
-      let cat = "classics";
-      if (name.includes("pizza") || name.includes("roman")) cat = "pizzas";
-      else if (name.includes("pasta") || name.includes("lasagna") || name.includes("parmesan") || name.includes("rigatoni") || name.includes("mostaccioli") || name.includes("pesto") || name.includes("combo")) cat = "pastas";
-      else if (name.includes("tiramisu") || name.includes("cannoli")) cat = "desserts";
-      openOrder(cat);
-      const match = Object.values(catalog).flatMap((c) => c.items).find((item) => {
-        const a = item.name.toLowerCase().replace(/[^a-z0-9]+/g, " ");
-        const b = name.replace(/[^a-z0-9]+/g, " ");
-        return a.includes(b.slice(0, 12)) || b.includes(a.slice(0, 12));
-      });
-      if (match) addItem(match.id);
-    });
-    card.appendChild(btn);
+    const link = document.createElement("a");
+    link.className = "menu-add";
+    link.href = ORDER_URL;
+    link.textContent = "Order on Toast";
+    link.setAttribute("aria-label", "Order " + title.textContent.trim() + " on Toast");
+    card.appendChild(link);
   });
 
   const chatPanel = document.getElementById("chatPanel");
@@ -328,10 +253,11 @@ document.addEventListener("DOMContentLoaded", () => {
       { label: "Start an order", onClick: () => openOrder("pizzas") }
     ]),
     family: () => addBot("Carryout group meals: Smith Family Meal $150 (feeds 10), Casazza Family Meal $260 (feeds 15), and Grisanzio Family Meal $350 (feeds 20).", [
-      { label: "Add a family meal", onClick: () => openOrder("family") }
+      { label: "See family meals", onClick: () => openOrder("family") },
+      { label: "Order on Toast", href: ORDER_URL }
     ]),
-    order: () => addBot("You can build an order right here on the page, then finish checkout on Capri's Toast ordering page.", [
-      { label: "Open ordering", onClick: () => openOrder() },
+    order: () => addBot("You can browse a quick menu of favorites here. Each item opens Capri's live Toast ordering page, where you add your items and check out.", [
+      { label: "Browse quick menu", onClick: () => openOrder() },
       { label: "Toast ordering", href: ORDER_URL }
     ]),
     rewards: () => addBot("Capri Rewards and eGift Cards are handled by Toast.", [

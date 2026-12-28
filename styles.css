@@ -718,47 +718,108 @@ a {
 }
 
 /* Catering Tiers */
+#catering .eyebrow {
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+}
+
+#catering .split-copy > p:not(.eyebrow):not(.catering-note) {
+  font-size: 1.15rem;
+  line-height: 1.65;
+  color: #3a2c26;
+}
+
 .catering-tiers {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin: 1.4rem 0;
+  gap: 0.9rem;
+  margin: 1.6rem 0;
 }
 
 .catering-tier {
   background: #fffdf9;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(127, 29, 34, 0.22);
+  border-left: 5px solid var(--burgundy);
   border-radius: var(--radius-sm);
-  padding: 0.95rem 1.2rem;
+  padding: 1.05rem 1.35rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 8px 22px rgba(23, 16, 13, 0.06);
 }
 
 .catering-tier strong {
   display: block;
   font-family: var(--font-serif);
-  font-size: 1.3rem;
+  font-size: 1.6rem;
+  font-weight: 700;
   color: var(--ink);
   line-height: 1.15;
 }
 
-.catering-tier span {
-  font-size: 0.85rem;
-  color: var(--ink-muted);
+.catering-tier div span {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.18rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(200, 150, 72, 0.2);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #4a2c1c;
 }
 
-.catering-tier__price {
+.catering-tier .catering-tier__price {
+  flex: 0 0 auto;
   font-family: var(--font-serif);
-  font-size: 1.6rem;
+  font-size: clamp(2.25rem, 3vw, 2.5rem);
   font-weight: 700;
-  color: var(--burgundy) !important;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--burgundy);
+  white-space: nowrap;
 }
 
 .catering-note {
-  font-size: 0.88rem;
-  color: var(--ink-muted);
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: #3f312b;
   margin: 0;
+}
+
+#catering .story-actions .btn {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 680px) {
+  .catering-tier {
+    padding: 0.95rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .catering-tier strong {
+    font-size: 1.45rem;
+  }
+
+  .catering-tier div span {
+    font-size: 1rem;
+  }
+
+  .catering-tier .catering-tier__price {
+    font-size: 2.25rem;
+  }
+
+  #catering .split-copy > p:not(.eyebrow):not(.catering-note),
+  .catering-note {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .catering-tier {
+    flex-wrap: wrap;
+  }
 }
 
 /* Perks Cards */
@@ -1148,6 +1209,8 @@ a {
   color: #4a2c24;
 }
 .menu-add {
+  display: inline-block;
+  text-decoration: none;
   margin-top: 0.75rem;
   border: 1px solid #7a1f2b;
   background: transparent;
@@ -1272,14 +1335,58 @@ a {
 .order-item h3 { margin: 0; font-size: 0.98rem; }
 .order-item p { margin: 0.15rem 0 0; font-size: 0.8rem; color: #6a5348; }
 .order-item__price { font-weight: 700; color: #7a1f2b; }
-.order-item button {
-  border: 0;
+.order-handoff {
+  margin: 0.2rem 1.1rem 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid #7a1f2b;
+  background: #f4e9d8;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #3f2a22;
+}
+.order-item {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.order-item:hover h3,
+.order-item:focus-visible h3 { color: #7a1f2b; }
+.order-item__go {
+  border: 1px solid #7a1f2b;
   background: #7a1f2b;
   color: white;
-  font: inherit;
   font-weight: 700;
-  padding: 0.4rem 0.65rem;
-  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.7rem;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+.order-item:hover .order-item__go { background: #5e1620; }
+
+/* Family meals in the quick-order menu: larger, high-contrast text */
+.order-items--family .order-item { padding: 0.95rem 0; }
+.order-items--family .order-item h3 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+.order-items--family .order-item p {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(200, 150, 72, 0.22);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #4a2c1c;
+}
+.order-items--family .order-item__price {
+  margin-top: 0.25rem;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 2.1rem;
+  line-height: 1.05;
+  font-weight: 700;
+  color: #7a1f2b;
 }
 .order-drawer__foot {
   border-top: 1px solid #e4d5c2;
