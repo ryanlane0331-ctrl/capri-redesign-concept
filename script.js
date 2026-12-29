@@ -49,144 +49,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const REWARDS_URL = "https://www.toasttab.com/capri-restaurant-6480-e-riverside-blvd/rewardsSignup";
   const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=6480+East+Riverside+Boulevard,+Loves+Park,+IL+61111";
 
-  const catalog = {
-    pizzas: {
-      label: "Signature Pizzas",
-      items: [
-        { id: "roman", name: "The Famous Roman Pizza", price: 39.99, note: "14 x 14 square stuffed pizza. 24 hour notice." },
-        { id: "large", name: "Large Pizza (14 inch)", price: 16.50, note: "Homemade sugo and mozzarella." },
-        { id: "small", name: "Small Pizza (12 inch)", price: 14.50, note: "Crisp, bubbling, made to order." },
-        { id: "baby", name: "Baby Pizza (7 inch)", price: 7.50, note: "Personal-sized Capri classic." },
-        { id: "pizza-salad", name: "Pizza & Salad Special", price: 30.00, note: "One-topping pizza with a family-style salad." }
-      ]
-    },
-    pastas: {
-      label: "Homemade Pastas",
-      items: [
-        { id: "pasta-fest", name: "Pasta Fest", price: 23.50, note: "Two pastas, meatball, salad, and breads." },
-        { id: "parm", name: "Chicken Parmesan", price: 22.25, note: "Baked with mozzarella and sugo over mostaccioli." },
-        { id: "combo", name: "Capri Combo", price: 17.25, note: "Chicken Parmesan and three-cheese lasagna." },
-        { id: "lasagna", name: "Three-Cheese Lasagna", price: 17.50, note: "Homemade lasagna." },
-        { id: "rigatoni", name: "Rigatoni Burratini", price: 18.75, note: "House pasta." },
-        { id: "salsiccia", name: "Mostaccioli Salsiccia", price: 18.25, note: "House pasta." },
-        { id: "madeleine", name: "Madeleine's Pasta", price: 18.75, note: "House pasta." },
-        { id: "pesto", name: "Sausage Pesto", price: 18.75, note: "House pasta." }
-      ]
-    },
-    classics: {
-      label: "Classics & Sandwiches",
-      items: [
-        { id: "goat", name: "Baked Goat Cheese", price: 9.50, note: "Appetizer." },
-        { id: "burrata", name: "Fresh Burrata", price: 9.75, note: "Appetizer." },
-        { id: "sausage-peppers", name: "Sausage & Peppers", price: 9.75, note: "Appetizer." },
-        { id: "oil", name: "House Oil Mix & Bread", price: 5.00, note: "Starter." },
-        { id: "special-salad", name: "Capri Special Salad (Large)", price: 12.75, note: "Salad." },
-        { id: "berry", name: "Berry Salad (Large)", price: 14.75, note: "Salad." },
-        { id: "beef-sausage", name: "Italian Beef & Sausage Combo", price: 12.75, note: "Sandwich." },
-        { id: "beef", name: "Italian Beef Sandwich", price: 11.75, note: "Sandwich." },
-        { id: "parm-sand", name: "Chicken Parmesan Sandwich", price: 14.25, note: "Sandwich." },
-        { id: "meatball", name: "Meatball Sandwich", price: 11.75, note: "Sandwich." }
-      ]
-    },
-    family: {
-      label: "Carryout Family Meals",
-      items: [
-        { id: "smith", name: "Smith Family Meal", price: 150, note: "Feeds 10 guests." },
-        { id: "casazza", name: "Casazza Family Meal", price: 260, note: "Feeds 15 guests." },
-        { id: "grisanzio", name: "Grisanzio Family Meal", price: 350, note: "Feeds 20 guests." }
-      ]
-    },
-    desserts: {
-      label: "Desserts",
-      items: [
-        { id: "tiramisu", name: "Homemade Tiramisu", price: 5.25, note: "Dessert." },
-        { id: "cannoli", name: "Sicilian Cannoli", price: 5.25, note: "Dessert." }
-      ]
-    }
-  };
-
-  let activeCat = "pizzas";
-  const drawer = document.getElementById("orderDrawer");
-  const overlay = document.getElementById("orderOverlay");
-  const catsEl = document.getElementById("orderCats");
-  const itemsEl = document.getElementById("orderItems");
-  const modeNote = document.getElementById("orderModeNote");
-
-  function money(n) { return "$" + n.toFixed(2); }
-
-  function renderCats() {
-    catsEl.innerHTML = "";
-    Object.entries(catalog).forEach(([key, cat]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = cat.label;
-      b.className = key === activeCat ? "is-active" : "";
-      b.addEventListener("click", () => { activeCat = key; renderCats(); renderItems(); });
-      catsEl.appendChild(b);
-    });
-  }
-
-  // Quick-order menu: there is no local cart. Every item links straight to
-  // Capri's live Toast ordering page so guests only add items once, on Toast.
-  function renderItems() {
-    itemsEl.innerHTML = "";
-    itemsEl.classList.toggle("order-items--family", activeCat === "family");
-    catalog[activeCat].items.forEach((item) => {
-      const row = document.createElement("a");
-      row.className = "order-item";
-      row.href = ORDER_URL;
-      row.setAttribute("aria-label", "Order " + item.name + " on Toast");
-      row.innerHTML = "<div><h3></h3><p></p><div class='order-item__price'></div></div><span class='order-item__go'>Order on Toast &rarr;</span>";
-      row.querySelector("h3").textContent = item.name;
-      row.querySelector("p").textContent = item.note;
-      row.querySelector(".order-item__price").textContent = money(item.price);
-      itemsEl.appendChild(row);
-    });
-  }
-
-  function openOrder(cat) {
-    if (cat && catalog[cat]) activeCat = cat;
-    renderCats();
-    renderItems();
-    drawer.hidden = false;
-    overlay.hidden = false;
-    document.body.style.overflow = "hidden";
-    closeChat();
-  }
-  function closeOrder() {
-    drawer.hidden = true;
-    overlay.hidden = true;
-    document.body.style.overflow = "";
-  }
-
-  document.querySelectorAll("[data-order-open]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      openOrder();
-    });
-  });
-  document.getElementById("orderClose").addEventListener("click", closeOrder);
-  overlay.addEventListener("click", closeOrder);
-  document.querySelectorAll(".order-mode__btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".order-mode__btn").forEach((b) => b.classList.toggle("is-active", b === btn));
-      modeNote.textContent = btn.dataset.mode === "dinein"
-        ? "Dine-in is at 6480 East Riverside Boulevard. For a table or a larger party, call (815) 965-6341. Online ordering on Toast is for pickup."
-        : "Pickup from 6480 East Riverside Boulevard, Loves Park. Toast usually quotes about 30 to 35 minutes.";
-    });
-  });
-
-  document.querySelectorAll(".menu-card, .menu-feature-banner").forEach((card) => {
-    const title = card.querySelector("h3");
-    if (!title) return;
-    const link = document.createElement("a");
-    link.className = "menu-add";
-    link.href = ORDER_URL;
-    link.textContent = "Order on Toast";
-    link.setAttribute("aria-label", "Order " + title.textContent.trim() + " on Toast");
-    card.appendChild(link);
-  });
-
   const chatPanel = document.getElementById("chatPanel");
   const chatLauncher = document.getElementById("chatLauncher");
   const chatLog = document.getElementById("chatLog");
@@ -225,8 +87,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (action.href) {
           const a = document.createElement("a");
           a.href = action.href;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
+          a.target = (action.href === ORDER_URL || action.href === GIFT_URL || action.href === REWARDS_URL) ? "_self" : "_blank";
+          if (a.target === "_blank") a.rel = "noopener noreferrer";
           a.textContent = action.label;
           wrap.appendChild(a);
         } else {
@@ -248,22 +110,26 @@ document.addEventListener("DOMContentLoaded", () => {
     location: () => addBot("We're at 6480 East Riverside Boulevard, Loves Park, IL 61111. Phone: <a href='tel:+18159656341'>(815) 965-6341</a>.", [
       { label: "Open Google Maps", href: MAPS_URL }
     ]),
-    bestsellers: () => addBot("Guest favorites include the Capri Signature Pizza, homemade lasagna, Chicken Parmigiana, homemade meatballs, fresh Italian beef, and tiramisu.", [
+    bestsellers: () => addBot("Guest favorites include the Capri Signature Pizza, homemade lasagna, Chicken Parmigiana, homemade meatballs, fresh Italian beef, and tiramisu. You can order any of these on Capri's Toast ordering page.", [
       { label: "See the menu", onClick: () => { closeChat(); document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" }); } },
-      { label: "Start an order", onClick: () => openOrder("pizzas") }
-    ]),
-    family: () => addBot("Carryout group meals: Smith Family Meal $150 (feeds 10), Casazza Family Meal $260 (feeds 15), and Grisanzio Family Meal $350 (feeds 20).", [
-      { label: "See family meals", onClick: () => openOrder("family") },
       { label: "Order on Toast", href: ORDER_URL }
     ]),
-    order: () => addBot("You can browse a quick menu of favorites here. Each item opens Capri's live Toast ordering page, where you add your items and check out.", [
-      { label: "Browse quick menu", onClick: () => openOrder() },
-      { label: "Toast ordering", href: ORDER_URL }
+    family: () => addBot("Carryout group meals: Smith Family Meal $150 (feeds 10), Casazza Family Meal $260 (feeds 15), and Grisanzio Family Meal $350 (feeds 20). Order family meals and pans on Capri's Toast ordering page. For custom event catering, call <a href='tel:+18159656341'>(815) 965-6341</a>.", [
+      { label: "Order on Toast", href: ORDER_URL }
     ]),
-    rewards: () => addBot("Capri Rewards and eGift Cards are handled by Toast.", [
+    order: () => addBot("All online ordering happens on Capri's Toast ordering page. Choose pickup or delivery there, customize your food, and pay securely on Toast.", [
+      { label: "Order on Toast", href: ORDER_URL }
+    ]),
+    pickup: () => addBot("Pickup orders are placed on Capri's Toast ordering page. Pick up at 6480 East Riverside Boulevard. Pickup usually takes 30 to 35 minutes.", [
+      { label: "Order pickup on Toast", href: ORDER_URL }
+    ]),
+    delivery: () => addBot("Capri offers delivery through Toast. Open Capri's Toast ordering page, choose Delivery, and enter your address to see if it's available for you.", [
+      { label: "Order delivery on Toast", href: ORDER_URL }
+    ]),
+    rewards: () => addBot("Capri Rewards and eGift Cards are handled by Toast. You can open either page below.", [
       { label: "Join Rewards", href: REWARDS_URL },
       { label: "Send a gift card", href: GIFT_URL },
-      { label: "Order online", onClick: () => openOrder() }
+      { label: "Order on Toast", href: ORDER_URL }
     ]),
     story: () => addBot("The Grisanzio family has run Capri since 1963. Guests rate it 4.4 stars across 1,500+ Google reviews. For larger parties, call <a href='tel:+18159656341'>(815) 965-6341</a>.")
   };
@@ -271,11 +137,14 @@ document.addEventListener("DOMContentLoaded", () => {
   function intentFrom(text) {
     const q = text.toLowerCase();
     if (/hour|open|close|monday|tuesday|when/.test(q)) return "hours";
+    if (/gift|reward|loyalty/.test(q)) return "rewards";
+    if (/delivery|deliver/.test(q)) return "delivery";
+    if (/family|cater|group|smith|casazza|grisanzio|party/.test(q)) return "family";
+    if (/pickup|pick up|carryout|carry out|takeout|take out/.test(q)) return "pickup";
+    if (/order|toast|cart|checkout|check out|payment|pay\b/.test(q)) return "order";
     if (/where|location|address|direction|map|park|phone|call/.test(q)) return "location";
     if (/best|favorite|recommend|lasagna|pizza|meatball|tiramisu|popular/.test(q)) return "bestsellers";
-    if (/family|cater|group|smith|casazza|grisanzio|party/.test(q)) return "family";
-    if (/gift|reward|loyalty/.test(q)) return "rewards";
-    if (/order|pickup|delivery|toast|menu/.test(q)) return "order";
+    if (/menu/.test(q)) return "order";
     if (/story|history|since|1963|reserv|table|grisanzio family/.test(q)) return "story";
     return null;
   }
@@ -306,12 +175,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      closeOrder();
       closeChat();
     }
   });
 
 
   if (location.hash === "#chat") openChat();
-  if (location.hash === "#order") openOrder("pizzas");
+  if (location.hash === "#order") document.getElementById("order-options")?.scrollIntoView();
 });

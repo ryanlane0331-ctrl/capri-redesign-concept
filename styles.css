@@ -1717,3 +1717,102 @@ a {
     background: linear-gradient(180deg, rgba(15, 9, 7, 0.86) 0%, rgba(15, 9, 7, 0.7) 100%);
   }
 }
+
+/* Direct handoff to Toast Online Ordering */
+#order-options.service-strip {
+  background: #efe4d3;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.service-strip__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+.service-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem;
+  background: #fffdf9;
+  border: 1px solid rgba(34, 25, 21, 0.1);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.service-option:hover,
+.service-option:focus-visible {
+  border-color: var(--burgundy);
+  box-shadow: 0 8px 20px rgba(23, 16, 13, 0.08);
+}
+.service-option strong {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+.service-option span {
+  flex: 1;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #4a3a32;
+}
+.service-option em {
+  margin-top: 0.25rem;
+  font-style: normal;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--burgundy);
+}
+.order-reassurance {
+  margin: 0.9rem 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #3f312b;
+}
+.order-reassurance--center { text-align: center; }
+.order-reassurance--light { color: #fff9f0; }
+.hero .hero__toast-note {
+  display: block;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #fff9f0;
+}
+.catering-tier__order {
+  display: block;
+  width: fit-content;
+  margin-top: 0.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--burgundy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.catering-tier__order:hover { color: var(--burgundy-dark); }
+.footer-order-note {
+  padding: 0.8rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #f6ecdf;
+}
+.footer-order-note p { margin: 0 0 0.25rem; }
+.footer-order-note .footer-domain-note {
+  font-size: 0.8rem;
+  color: #d6c8ba;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .service-strip__grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 680px) {
+  #order-options.service-strip { padding: 1rem 0; }
+  .service-strip__grid { gap: 0.65rem; }
+  .service-option { padding: 0.8rem; }
+  .service-option strong { font-size: 1.4rem; }
+  .service-option span { font-size: 0.88rem; }
+  .hero .hero__toast-note { font-size: 0.95rem; }
+}
+@media (max-width: 340px) {
+  .service-strip__grid { grid-template-columns: 1fr; }
+}
