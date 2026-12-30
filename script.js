@@ -44,9 +44,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  const ORDER_URL = "https://www.toasttab.com/local/order/capri-restaurant-6480-e-riverside-blvd";
-  const GIFT_URL = "https://www.toasttab.com/capri-restaurant-6480-e-riverside-blvd/giftcards";
-  const REWARDS_URL = "https://www.toasttab.com/capri-restaurant-6480-e-riverside-blvd/rewardsSignup";
   const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=6480+East+Riverside+Boulevard,+Loves+Park,+IL+61111";
 
   const chatPanel = document.getElementById("chatPanel");
@@ -87,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (action.href) {
           const a = document.createElement("a");
           a.href = action.href;
-          a.target = (action.href === ORDER_URL || action.href === GIFT_URL || action.href === REWARDS_URL) ? "_self" : "_blank";
+          a.target = action.href.startsWith("#") || action.href.startsWith("tel:") ? "_self" : "_blank";
           if (a.target === "_blank") a.rel = "noopener noreferrer";
           a.textContent = action.label;
           wrap.appendChild(a);
@@ -110,26 +107,26 @@ document.addEventListener("DOMContentLoaded", () => {
     location: () => addBot("We're at 6480 East Riverside Boulevard, Loves Park, IL 61111. Phone: <a href='tel:+18159656341'>(815) 965-6341</a>.", [
       { label: "Open Google Maps", href: MAPS_URL }
     ]),
-    bestsellers: () => addBot("Guest favorites include the Capri Signature Pizza, homemade lasagna, Chicken Parmigiana, homemade meatballs, fresh Italian beef, and tiramisu. You can order any of these on Capri's Toast ordering page.", [
+    bestsellers: () => addBot("Guest favorites include the Capri Signature Pizza, homemade lasagna, Chicken Parmigiana, homemade meatballs, fresh Italian beef, and tiramisu. You can add any of these to your cart right here on our website.", [
       { label: "See the menu", onClick: () => { closeChat(); document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" }); } },
-      { label: "Order on Toast", href: ORDER_URL }
+      { label: "Start an order", onClick: () => { closeChat(); window.CapriOrder?.open(); } }
     ]),
-    family: () => addBot("Carryout group meals: Smith Family Meal $150 (feeds 10), Casazza Family Meal $260 (feeds 15), and Grisanzio Family Meal $350 (feeds 20). Order family meals and pans on Capri's Toast ordering page. For custom event catering, call <a href='tel:+18159656341'>(815) 965-6341</a>.", [
-      { label: "Order on Toast", href: ORDER_URL }
+    family: () => addBot("Carryout group meals: Smith Family Meal $150 (feeds 10), Casazza Family Meal $260 (feeds 15), and Grisanzio Family Meal $350 (feeds 20). Add family meals and pans to your cart online. For custom event catering, call <a href='tel:+18159656341'>(815) 965-6341</a>.", [
+      { label: "Order family meals", onClick: () => { closeChat(); window.CapriOrder?.open({ category: "group-meals" }); } }
     ]),
-    order: () => addBot("All online ordering happens on Capri's Toast ordering page. Choose pickup or delivery there, customize your food, and pay securely on Toast.", [
-      { label: "Order on Toast", href: ORDER_URL }
+    order: () => addBot("You can order right here on Capri's website. Browse the menu, choose your options, pick pickup or delivery and a time, and check out on this site.", [
+      { label: "Start an order", onClick: () => { closeChat(); window.CapriOrder?.open(); } },
+      { label: "View cart", onClick: () => { closeChat(); window.CapriOrder?.openCart(); } }
     ]),
-    pickup: () => addBot("Pickup orders are placed on Capri's Toast ordering page. Pick up at 6480 East Riverside Boulevard. Pickup usually takes 30 to 35 minutes.", [
-      { label: "Order pickup on Toast", href: ORDER_URL }
+    pickup: () => addBot("Choose Pickup when you order online, then pick up at 6480 East Riverside Boulevard. Pickup usually takes 30 to 35 minutes.", [
+      { label: "Order pickup", onClick: () => { closeChat(); window.CapriOrder?.open({ mode: "pickup" }); } }
     ]),
-    delivery: () => addBot("Capri offers delivery through Toast. Open Capri's Toast ordering page, choose Delivery, and enter your address to see if it's available for you.", [
-      { label: "Order delivery on Toast", href: ORDER_URL }
+    delivery: () => addBot("Capri offers delivery. Choose Delivery when you order online and enter your address.", [
+      { label: "Order delivery", onClick: () => { closeChat(); window.CapriOrder?.open({ mode: "delivery" }); } }
     ]),
-    rewards: () => addBot("Capri Rewards and eGift Cards are handled by Toast. You can open either page below.", [
-      { label: "Join Rewards", href: REWARDS_URL },
-      { label: "Send a gift card", href: GIFT_URL },
-      { label: "Order on Toast", href: ORDER_URL }
+    rewards: () => addBot("Capri Rewards and Capri eGift Cards are part of our website. You can join rewards or add an eGift Card to your cart in the Rewards & Gift Cards section.", [
+      { label: "Join Rewards", href: "#rewards" },
+      { label: "Buy an eGift Card", href: "#gift-cards" }
     ]),
     story: () => addBot("The Grisanzio family has run Capri since 1963. Guests rate it 4.4 stars across 1,500+ Google reviews. For larger parties, call <a href='tel:+18159656341'>(815) 965-6341</a>.")
   };
@@ -141,7 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (/delivery|deliver/.test(q)) return "delivery";
     if (/family|cater|group|smith|casazza|grisanzio|party/.test(q)) return "family";
     if (/pickup|pick up|carryout|carry out|takeout|take out/.test(q)) return "pickup";
-    if (/order|toast|cart|checkout|check out|payment|pay\b/.test(q)) return "order";
+    if (/order|cart|checkout|check out|payment|pay\b/.test(q)) return "order";
     if (/where|location|address|direction|map|park|phone|call/.test(q)) return "location";
     if (/best|favorite|recommend|lasagna|pizza|meatball|tiramisu|popular/.test(q)) return "bestsellers";
     if (/menu/.test(q)) return "order";
@@ -181,5 +178,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   if (location.hash === "#chat") openChat();
-  if (location.hash === "#order") document.getElementById("order-options")?.scrollIntoView();
+  if (location.hash === "#order") window.CapriOrder?.open();
 });
