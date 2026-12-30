@@ -603,6 +603,7 @@
       '<button type="button" class="co-link" id="coEditCart">Edit cart</button></aside></div>';
   }
   function openCheckout() {
+    const pop = $("#coNoticePop"); if (pop) pop.hidden = true;
     if (!state.lines.length) return;
     view = "checkout";
     openShell(true);
