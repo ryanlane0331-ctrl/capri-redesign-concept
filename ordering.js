@@ -847,3 +847,72 @@
   };
   updateCounts();
 })();
+
+
+(function () {
+  const root = document.documentElement;
+  const header = document.getElementById("siteHeader");
+  const rewards = document.getElementById("rewards");
+  const menu = document.getElementById("menu");
+  const dialogs = ["coShell", "coCart", "coModal"].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  let queued = false;
+
+  function measure() {
+    if (header) root.style.setProperty("--capri-header-height", Math.ceil(header.getBoundingClientRect().height) + "px");
+  }
+
+  function update() {
+    queued = false;
+    const open = dialogs.some(function (d) { return !d.hidden; });
+    document.body.classList.toggle("co-dialog-open", open);
+    const top = header ? header.getBoundingClientRect().bottom : 0;
+    const away = [rewards, menu].some(function (section) {
+      if (!section) return false;
+      const r = section.getBoundingClientRect();
+      return r.bottom > top && r.top < window.innerHeight - 54;
+    });
+    document.body.classList.toggle("concierge-away", away);
+  }
+
+  function schedule() {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(update);
+    }
+  }
+
+  function alignInitialHash() {
+    const id = location.hash.slice(1);
+    if (!["rewards", "capri-rewards", "gift-cards", "menu"].includes(id)) return;
+    if (dialogs.some(function (d) { return !d.hidden; })) return;
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
+    measure();
+    update();
+  }
+
+  measure();
+  update();
+  if ("ResizeObserver" in window && header) {
+    new ResizeObserver(function () { measure(); schedule(); }).observe(header);
+  }
+  const observer = new MutationObserver(update);
+  dialogs.forEach(function (d) { observer.observe(d, { attributes: true, attributeFilter: ["hidden"] }); });
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", function () { measure(); schedule(); });
+  let userMoved = false;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (name) {
+    window.addEventListener(name, function () { userMoved = true; }, { passive: true, once: true });
+  });
+  window.addEventListener("load", function () {
+    measure();
+    if (!userMoved) alignInitialHash();
+    update();
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      measure();
+      if (!userMoved) alignInitialHash();
+    });
+  }
+})();

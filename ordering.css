@@ -619,3 +619,134 @@ button.catering-tier__order {
   .co-confirm__meta { gap: 0.4rem; }
   .co-confirm__meta div { padding: 0.5rem 0.7rem; }
 }
+
+
+/* Keep anchored content clear of the sticky header and mobile controls. */
+:root {
+  --capri-header-height: 68px;
+  --capri-bar-height: calc(54px + env(safe-area-inset-bottom, 0px));
+}
+main > section[id] {
+  scroll-margin-top: var(--capri-header-height);
+}
+#capri-rewards,
+#gift-cards {
+  scroll-margin-top: calc(var(--capri-header-height) + 12px);
+}
+
+@media (max-width: 760px) {
+  .concierge {
+    bottom: calc(var(--capri-bar-height) + 12px);
+  }
+  .concierge-away #chatLauncher[aria-expanded="false"] {
+    display: none;
+  }
+  .concierge-away #coFab {
+    display: none !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .header-inner { gap: 0.5rem; padding: 0.65rem 0; }
+  .header-actions { gap: 0.45rem; flex-shrink: 0; }
+  .header-actions .btn--sm { padding: 0.5rem 0.7rem; font-size: 0.8rem; }
+  .site-header .brand__name { white-space: nowrap; font-size: 1.45rem; }
+  .site-header .brand__eyebrow { font-size: 0.56rem; letter-spacing: 0.06em; }
+
+  .mobile-sticky-bar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  body {
+    padding-bottom: var(--capri-bar-height);
+  }
+  #rewards,
+  #menu {
+    padding-bottom: calc(var(--capri-bar-height) + 1.5rem);
+    scroll-padding-bottom: var(--capri-bar-height);
+  }
+  #rewards {
+    padding-top: 1.25rem;
+  }
+  #rewards .section-header { margin-bottom: 1rem; }
+  #rewards .section-header .eyebrow { margin-bottom: 0.35rem; }
+  #rewards .section-header h2 { font-size: 2rem; margin-bottom: 0; }
+  #rewards .perk-card { padding: 1.15rem; gap: 0.65rem; }
+  #rewards .perk-card h3 { font-size: 1.85rem; }
+  #rewards .perk-card > p { font-size: 0.9rem; line-height: 1.45; }
+  #rewards .rewards-signup, #rewards .gift-form { gap: 0.6rem; }
+  #rewards .rewards-signup { margin-top: 0.5rem; }
+  #rewards .gift-form { margin-top: 0.35rem; width: 100%; }
+  #rewards .gift-fields { grid-template-columns: 1fr 1fr; }
+  #rewards .gift-form input[type="text"],
+  #rewards .gift-form input[type="number"] {
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+  }
+  #rewards .gift-amounts { gap: 0.3rem; }
+  #rewards .gift-amounts span,
+  #rewards .gift-delivery span {
+    min-width: 2.7rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.84rem;
+  }
+  #rewards input, #rewards fieldset, #rewards button {
+    scroll-margin-top: calc(var(--capri-header-height) + 12px);
+    scroll-margin-bottom: calc(var(--capri-bar-height) + 12px);
+  }
+
+  .co-menu, .co-checkout, .co-cart__body {
+    scroll-padding-top: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  .co-head, .co-cart__head { flex-shrink: 0; }
+  .co-menu {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .co-checkout {
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  }
+  .co-cart__foot {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+  .co-modal__foot {
+    padding-bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+  }
+  .co-fab {
+    bottom: calc(var(--capri-bar-height) + 12px);
+  }
+  .co-head .co-kicker {
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 340px) {
+  .site-header .brand__name { font-size: 1.2rem; }
+  #rewards .gift-fields { grid-template-columns: 1fr; }
+}
+
+/* Ordering dialogs cover the homepage controls. */
+body.co-dialog-open .concierge,
+body.co-dialog-open .mobile-sticky-bar {
+  visibility: hidden;
+}
+
+/* Desktop sections already have enough top padding to clear the header. */
+@media (min-width: 681px) {
+  main > section.section[id] { scroll-margin-top: 0; }
+}
+
+@media (min-width: 821px) {
+  #rewards { padding-top: 2.75rem; }
+  #rewards .section-header { margin-bottom: 1.75rem; }
+  #rewards .section-header { max-width: none; }
+}
+@media (min-width: 821px) {
+  main > #rewards.section { scroll-margin-top: var(--capri-header-height); padding-top: 1.5rem; }
+}
+
+@media (min-width: 761px) {
+  .concierge-away #chatLauncher[aria-expanded="false"],
+  .concierge-away #coFab {
+    display: none !important;
+  }
+}
